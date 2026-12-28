@@ -1157,9 +1157,16 @@ async fn main() -> anyhow::Result<()> {
                 pool: pool.clone(),
                 default_group: default_group.clone(),
             };
-            let is_loopback = cfg.bind.rsplit(':').nth(1)
-                .map(|h| h.trim_matches(['[', ']']))
-                .is_some_and(|h| h == "localhost" || h.parse::<std::net::IpAddr>().is_ok_and(|ip| ip.is_loopback()));
+            let host = cfg.bind.trim();
+            let host = if let Some(rest) = host.strip_prefix('[') {
+                rest.split(']').next().unwrap_or("")
+            } else if host.matches(':').count() >= 2 {
+                host // bare IPv6 without port/brackets
+            } else {
+                host.rsplit_once(':').map_or(host, |(h, _)| h)
+            };
+            let is_loopback = host == "localhost"
+                || host.parse::<std::net::IpAddr>().is_ok_and(|ip| ip.is_loopback());
             if !is_loopback && cfg.api_key.as_deref().is_none_or(|k| k.is_empty()) {
                 anyhow::bail!("refusing non-loopback bind {} without an API key: set CHAT2API_API_KEY (and CHAT2API_ADMIN_KEY) or bind 127.0.0.1", cfg.bind);
             }

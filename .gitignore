@@ -14,3 +14,7 @@ config.toml
 cookies*.txt
 *.wasm
 !examples/**/*.wasm
+accounts*.json
+accounts*.txt
+accounts*.zip
+*export*.json

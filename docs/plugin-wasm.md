@@ -2,7 +2,6 @@
 
 本文档说明 `src/plugin_wasm.rs` 的架构评估、安全模型、JSON 字符串 ABI 约定、`Cargo.toml` 启用方式以及后续向 Wasmtime Component Model / WIT 演进的衔接策略。
 
-对应总设计文档：`~/workspace/audit-briefs/CHAT2API_PLUGIN_DESIGN.md`。
 
 ---
 

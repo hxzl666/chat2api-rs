@@ -474,7 +474,7 @@ async fn delete_task(State(state): State<FullState>, headers: HeaderMap, Path(ta
 
 async fn serve_file(State(state): State<FullState>, headers: HeaderMap, Path(path): Path<String>) -> Response {
     if let Err(r) = check_auth(&state, &headers) { return r; }
-    if path.contains("..") {
+    if path.contains("..") || std::path::Path::new(&path).is_absolute() {
         return err(StatusCode::BAD_REQUEST, "invalid path");
     }
     // /files/assets/{file_id} proxies upstream asset download.
@@ -489,7 +489,9 @@ async fn serve_file(State(state): State<FullState>, headers: HeaderMap, Path(pat
             Err(e) => err(StatusCode::BAD_GATEWAY, format!("{e:#}")),
         };
     }
-    let file_path = state.data_dir.join("files").join(&path);
+    let Some(file_path) = resolve_data_file(&state.data_dir, &path) else {
+        return err(StatusCode::NOT_FOUND, "file not found");
+    };
     match tokio::fs::read(&file_path).await {
         Ok(bytes) => {
             let ctype = if path.ends_with(".pptx") { "application/vnd.openxmlformats-officedocument.presentationml.presentation" }
@@ -501,6 +503,21 @@ async fn serve_file(State(state): State<FullState>, headers: HeaderMap, Path(pat
         }
         Err(_) => err(StatusCode::NOT_FOUND, "file not found"),
     }
+}
+
+
+/// Resolve a `/files/...` path strictly inside `<data_dir>/files`.
+/// Rejects absolute paths, `..`, and symlinks escaping the root.
+fn resolve_data_file(data_dir: &std::path::Path, path: &str) -> Option<std::path::PathBuf> {
+    let rel = std::path::Path::new(path);
+    if rel.is_absolute()
+        || rel.components().any(|c| matches!(c, std::path::Component::ParentDir | std::path::Component::RootDir | std::path::Component::Prefix(_)))
+    {
+        return None;
+    }
+    let root = data_dir.join("files").canonicalize().ok()?;
+    let candidate = root.join(rel).canonicalize().ok()?;
+    candidate.starts_with(&root).then_some(candidate)
 }
 
 // --- Account management API -------------------------------------------------
@@ -2144,4 +2161,26 @@ mod p0_tests {
         let _ = std::fs::remove_dir_all(&root);
     }
 
+}
+
+#[cfg(test)]
+mod serve_file_path_tests {
+    use super::resolve_data_file;
+    #[test]
+    fn rejects_absolute_and_traversal() {
+        let dir = std::env::temp_dir().join(format!("chat2api-files-test-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join("files")).unwrap();
+        std::fs::write(dir.join("files/ok.txt"), b"ok").unwrap();
+        std::fs::write(dir.join("secret.txt"), b"secret").unwrap();
+        assert!(resolve_data_file(&dir, "ok.txt").is_some());
+        assert!(resolve_data_file(&dir, "/etc/passwd").is_none());
+        assert!(resolve_data_file(&dir, "../secret.txt").is_none());
+        assert!(resolve_data_file(&dir, "missing.txt").is_none());
+        #[cfg(unix)]
+        {
+            let _ = std::os::unix::fs::symlink(dir.join("secret.txt"), dir.join("files/link.txt"));
+            assert!(resolve_data_file(&dir, "link.txt").is_none());
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 }

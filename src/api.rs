@@ -1439,7 +1439,7 @@ fn check_auth(state: &AppState, headers: &HeaderMap) -> Result<(), ApiError> {
         });
 
     match provided {
-        Some(token) if token == expected => Ok(()),
+        Some(token) if token.len() == expected.len() && token.bytes().zip(expected.bytes()).fold(0u8, |acc, (a, b)| acc | (a ^ b)) == 0 => Ok(()),
         _ => Err(ApiError::unauthorized()),
     }
 }

@@ -15,6 +15,8 @@ Download prebuilt binaries from
 [Releases](https://github.com/hxzl666/chat2api-rs/releases), or build:
 
 ```bash
+# build deps (wreq/BoringSSL): cmake, nasm, go
+# Debian/Ubuntu: sudo apt install cmake nasm golang-go
 cargo build --release
 ./target/release/chat2api-rs --help
 ./target/release/chat2api-rs serve --backend protocol
@@ -122,7 +124,6 @@ protocol_timeout_ms、user_agent），或环境变量 `CHAT2API_BIND` / `CHAT2AP
 - `src/capability.rs` — @ 插件能力类型与校验（Deep Research / Study / GitHub）
 - `src/browser.rs` — fantoccini 驱动：geckodriver 生命周期、发送、轮询流式读回、弹窗处理（agy/Gemini 施工）
 - `src/protocol.rs` — 纯协议后端：session、bootstrap、Sentinel PoW/Turnstile、conversation SSE（clean-room 重写）
-- `PORT_PLAN.md` — 移植规划草案与给 ChatGPT 深度研究的问题清单
 - `tests/smoke.rs` — mock 端点冒烟测试（models / completion / stream）
 
 ## 参考与许可证说明

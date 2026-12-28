@@ -16,7 +16,11 @@ jobs:
             target: aarch64-unknown-linux-gnu
           - os: macos-14
             target: aarch64-apple-darwin
+            optional: true
     runs-on: ${{ matrix.os }}
+    # macOS asset is best-effort: a cancelled/failed mac job must not
+    # block publishing the Linux assets.
+    continue-on-error: ${{ matrix.optional || false }}
     steps:
       - uses: actions/checkout@v4
       - name: Tag must match Cargo.toml version

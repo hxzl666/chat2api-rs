@@ -1165,7 +1165,7 @@ async fn main() -> anyhow::Result<()> {
             } else {
                 host.rsplit_once(':').map_or(host, |(h, _)| h)
             };
-            let is_loopback = host == "localhost"
+            let is_loopback = host.eq_ignore_ascii_case("localhost")
                 || host.parse::<std::net::IpAddr>().is_ok_and(|ip| ip.is_loopback());
             if !is_loopback && cfg.api_key.as_deref().is_none_or(|k| k.is_empty()) {
                 anyhow::bail!("refusing non-loopback bind {} without an API key: set CHAT2API_API_KEY (and CHAT2API_ADMIN_KEY) or bind 127.0.0.1", cfg.bind);

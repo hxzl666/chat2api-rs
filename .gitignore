@@ -18,3 +18,8 @@ accounts*.json
 accounts*.txt
 accounts*.zip
 *export*.json
+*.key
+*.pem
+admin.key
+cookies.sqlite
+!config.example.toml

@@ -1,0 +1,18 @@
+# Example config: chat2api-rs serve --config config.toml
+# Supported subset: key = "value", key = true/false, # comments.
+# Do NOT put access tokens / cookies in this file; use environment
+# variables (see .env.example). config.toml itself is gitignored.
+
+bind = "127.0.0.1:8787"
+backend = "protocol"
+# api_key = "change-me"          # prefer CHAT2API_API_KEY env instead
+# proxy = "socks5://127.0.0.1:40000"  # optional, e.g. local WARP
+protocol_base_url = "https://chatgpt.com"
+protocol_timeout_ms = "30000"
+headless = true
+mock = false
+
+# Browser backend only (defaults shown; adjust to your install):
+# firefox_binary = "~/.local/firefox-app/firefox"
+# profile_dir = "~/.mozilla/firefox/chatgpt.default"
+# geckodriver = "~/.local/bin/geckodriver"

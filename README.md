@@ -104,7 +104,12 @@ firefox_binary、profile_dir、geckodriver、headless、mock、protocol_base_url
 protocol_timeout_ms、user_agent），或环境变量 `CHAT2API_BIND` / `CHAT2API_API_KEY` /
 `CHAT2API_BACKEND` / `CHAT2API_MOCK` / `CHAT2API_ACCESS_TOKEN` / `CHAT2API_COOKIE` /
 `CHAT2API_PROTOCOL_BASE_URL` / `CHAT2API_PROTOCOL_TIMEOUT_MS`。设置 api_key 后
-`/v1/*` 需 `Authorization: Bearer <key>`。
+`/v1/*` 需 `Authorization: Bearer <key>`。示例见
+[`.env.example`](.env.example) 与 [`config.example.toml`](config.example.toml)
+（均为占位值）；账号/域名/代理等部署配置只从环境变量或本地 config 注入，
+不进仓库。可选出口代理 `CHAT2API_PROXY`（如本地 WARP SOCKS5
+`socks5://127.0.0.1:40000`）只改上游出口。安全须知见
+[`SECURITY.md`](SECURITY.md)。
 
 ## 风险提示
 

@@ -1,0 +1,1 @@
+{"schema_version":"1","id":"com.example.model-map","name":"Model Map","version":"1.0.0","kind":"rules","api_version":"1.0","hooks":[{"name":"model.resolve","priority":100,"mode":"transform"}],"permissions":["request.metadata.read"],"resources":{"memory_mib":32,"max_concurrency":4,"max_input_bytes":1048576,"max_output_bytes":262144}}

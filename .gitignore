@@ -1,0 +1,16 @@
+/target
+/data
+/logs
+/.tmp
+*.db
+*.sqlite
+*.sqlite3
+*.log
+*.pid
+.env
+.env.*
+!.env.example
+config.toml
+cookies*.txt
+*.wasm
+!examples/**/*.wasm

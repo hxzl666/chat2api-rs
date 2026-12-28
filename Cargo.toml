@@ -1,0 +1,36 @@
+[package]
+name = "chat2api-rs"
+version = "0.2.0"
+edition = "2021"
+description = "Local OpenAI-compatible API backed by the ChatGPT web UI (Rust CLI)"
+license = "MIT"
+
+[features]
+plugin-wasm = ["dep:wasmtime"]
+
+[dependencies]
+anyhow = "1"
+axum = "0.8"
+clap = { version = "4", features = ["derive"] }
+dirs = "6"
+fantoccini = { version = "0.21", default-features = false, features = ["rustls-tls"] }
+futures-util = "0.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+tokio = { version = "1", features = ["full"] }
+tokio-stream = "0.1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+uuid = { version = "1", features = ["v4"] }
+base64 = "0.22"
+rand = "0.8"
+wreq = { version = "6.0.0-rc.31", features = ["json", "stream", "gzip", "brotli", "socks", "prefix-symbols"] }
+wreq-util = "3.0.0-rc.14"
+rusqlite = { version = "0.32", features = ["bundled"] }
+sha3 = "0.10"
+wasmtime = { version = "36", optional = true, default-features = false, features = ["std", "runtime", "cranelift", "wat"] }
+
+[profile.release]
+strip = true
+lto = "thin"
+codegen-units = 1

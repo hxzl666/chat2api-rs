@@ -1,0 +1,1 @@
+{"com.example.model-map":{"permissions":["request.metadata.read"],"fail_policy":"open"},"com.example.at-capability":{"permissions":["request.metadata.read","capability.propose"],"fail_policy":"open"}}
